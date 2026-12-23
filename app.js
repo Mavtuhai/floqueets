@@ -144,7 +144,7 @@ $('sambung').onclick = () => {
 const tema = t => document.documentElement.dataset.tema = t;
 tema(muat('tema', matchMedia('(prefers-color-scheme: dark)').matches ? 'gelap' : 'terang'));
 $('tema').onclick = () => { const t = document.documentElement.dataset.tema === 'gelap' ? 'terang' : 'gelap'; tema(t); tulis('tema', t); };
-const halaman = id => { ['beranda', 'pesanan', 'pelanggan', 'laporan', 'harga', 'stok'].forEach(x => $(x).hidden = x !== id); document.querySelectorAll('nav button').forEach(b => b.classList.toggle('aktif', b.id === 'ke' + id[0].toUpperCase() + id.slice(1))); scrollTo(0, 0); };
+const halaman = id => { ['beranda', 'pesanan', 'pelanggan', 'laporan', 'harga', 'stok'].forEach(x => $(x).hidden = x !== id); scrollTo(0, 0); };
 $('keBeranda').onclick = () => halaman('beranda');
 $('keLaporan').onclick = () => halaman('laporan');
 $('pdf').onclick = () => print();
