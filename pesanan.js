@@ -29,7 +29,7 @@ function tampilPesanan() {
 function bukaPesanan(p) {
   pes = p;
   const o = p ? klien(p) : {};
-  const isi = { nama: o.nama, wa: o.whatsapp, buket: p?.jenis_buket || 'Buket kertas skripsi', tangkai: p?.jumlah_tangkai, warna: p?.warna, ambil: p?.tanggal_ambil, total: p?.total, st: p?.status || 'baru', cat: p?.catatan };
+  const isi = { produk: p?.produk_id, nama: o.nama, wa: o.whatsapp, buket: p?.jenis_buket || 'Buket kertas skripsi', tangkai: p?.jumlah_tangkai, warna: p?.warna, ambil: p?.tanggal_ambil, total: p?.total, st: p?.status || 'baru', cat: p?.catatan };
   Object.entries(isi).forEach(([id, v]) => $(id).value = v || '');
   $('bayar').innerHTML = '';
   if (p) {
@@ -52,7 +52,7 @@ $('simpanP').onclick = () => {
   const nama = $('nama').value.trim(), wa = nomor($('wa').value), total = angka($('total').value);
   if (!nama || wa.length < 10 || !total || !$('ambil').value) return alert('Isi nama, nomor WhatsApp, total, dan tanggal ambil.');
   const oid = 'wa-' + wa;
-  const baru = { ...(pes || { id: crypto.randomUUID(), dihapus: 0 }), tabel: 'Pesanan', pelanggan_id: oid, jenis_buket: $('buket').value, jumlah_tangkai: angka($('tangkai').value), warna: $('warna').value, tanggal_ambil: $('ambil').value, total, status: $('st').value, catatan: $('cat').value };
+  const baru = { ...(pes || { id: crypto.randomUUID(), dihapus: 0 }), tabel: 'Pesanan', pelanggan_id: oid, produk_id: $('produk').value, jenis_buket: $('buket').value, jumlah_tangkai: angka($('tangkai').value), warna: $('warna').value, tanggal_ambil: $('ambil').value, total, status: $('st').value, catatan: $('cat').value };
   catat({ id: oid, tabel: 'Pelanggan', nama, whatsapp: wa, dihapus: 0 });
   catat(baru);
 };
