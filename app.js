@@ -19,8 +19,40 @@ function tampil() {
   $('daftar').innerHTML = pilih.sort((a, b) => b.tanggal.localeCompare(a.tanggal) || b.diubah - a.diubah).map(t =>
     `<button class="item ${esc(t.jenis)}" data-id="${esc(t.id)}"><span>${esc(t.kategori) || NAMA[t.jenis]}<br><small>${esc(t.tanggal)}, ${esc(t.metode)}${t.p ? ' ⏳' : ''}</small></span><b>${rp(Number(t.nominal))}</b></button>`
   ).join('') || '<div class="kosong">🌱<br>Belum ada catatan. Tekan + untuk menanam yang pertama.</div>';
+  grafik(semua);
   const n = Object.values(data).filter(t => t.p).length;
   $('status').textContent = galat || (n ? n + ' catatan menunggu dikirim' : 'Semua tersimpan di Spreadsheet');
+}
+
+// seri: [[warna, [angka]]]
+function batang(label, seri) {
+  const max = Math.max(1, ...seri.flatMap(s => s[1])), w = 320 / label.length, l = w * .8 / seri.length;
+  return `<svg viewBox="0 0 320 100" role="img" aria-label="Grafik, tertinggi ${rp(max)}">` + label.map((t, i) =>
+    seri.map(([warna, v], j) => `<rect x="${i * w + w * .1 + j * l}" y="${84 - v[i] / max * 80}" width="${l}" height="${v[i] / max * 80 + 1}" rx="2" style="fill:${warna}"/>`).join('') +
+    (t ? `<text x="${i * w + w / 2}" y="97" text-anchor="middle">${t}</text>` : '')).join('') + '</svg>';
+}
+
+function grafik(semua) {
+  const total = (j, tgl) => semua.filter(t => t.jenis === j && t.tanggal === tgl).reduce((s, t) => s + Number(t.nominal), 0);
+  const jam = new Date().getHours();
+  $('sapa').textContent = 'Selamat ' + (jam < 11 ? 'pagi' : jam < 15 ? 'siang' : jam < 18 ? 'sore' : 'malam');
+  const tujuh = [6, 5, 4, 3, 2, 1, 0].map(n => { const d = new Date(); d.setDate(d.getDate() - n); return d.toLocaleDateString('sv'); });
+  $('mini').innerHTML = batang(tujuh.map(d => +d.slice(8)), [['#2f9b60', tujuh.map(d => total('masuk', d))]]);
+
+  const bln = $('bulan').value, isi = semua.filter(t => t.tanggal.startsWith(bln)).sort((a, b) => a.tanggal.localeCompare(b.tanggal));
+  const jml = j => isi.filter(t => t.jenis === j).reduce((s, t) => s + Number(t.nominal), 0);
+  if (!isi.length) { $('isi').innerHTML = '<div class="kosong">🌼<br>Belum ada catatan bulan ini. Pilih bulan lain atau tekan +.</div>'; return; }
+  const [th, bl] = bln.split('-').map(Number);
+  const hari = Array.from({ length: new Date(th, bl, 0).getDate() }, (_, i) => bln + '-' + String(i + 1).padStart(2, '0'));
+  const kat = {};
+  isi.forEach(t => { const k = NAMA[t.jenis] + ': ' + (t.kategori || 'Tanpa kategori'); kat[k] = (kat[k] || 0) + Number(t.nominal); });
+  const tabel = baris => '<table>' + baris.map(r => '<tr>' + r.map(c => `<td>${esc(c)}</td>`).join('') + '</tr>').join('') + '</table>';
+  $('isi').innerHTML = `<h2>${new Date(th, bl - 1).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}</h2><div class="ring">` +
+    [['Pemasukan', jml('masuk')], ['Pengeluaran', jml('keluar')], ['Pribadi', jml('prive')], ['Modal', jml('modal')], ['Laba', jml('masuk') - jml('keluar')]]
+      .map(([n, v]) => `<div>${n}<b>${rp(v)}</b></div>`).join('') + '</div><p>🟩 Pemasukan 🟥 Pengeluaran, per tanggal</p>' +
+    batang(hari.map((_, i) => i % 5 ? '' : i + 1), [['#2f9b60', hari.map(d => total('masuk', d))], ['#d6457a', hari.map(d => total('keluar', d))]]) +
+    '<h2>Per kategori</h2>' + tabel(Object.entries(kat).map(([k, v]) => [k, rp(v)])) +
+    '<h2>Rincian</h2>' + tabel(isi.map(t => [t.tanggal.slice(8), (t.kategori || NAMA[t.jenis]) + ' (' + NAMA[t.jenis] + ')', rp(Number(t.nominal))]));
 }
 
 const panggil = async isi => {
@@ -104,6 +136,14 @@ $('sambung').onclick = () => {
   if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(url) || !kunci) return alert('Periksa alamat dan kunci.');
   cfg = { url, kunci }; tulis('cfg', cfg); tampil(); sinkron();
 };
+const tema = t => document.documentElement.dataset.tema = t;
+tema(muat('tema', matchMedia('(prefers-color-scheme: dark)').matches ? 'gelap' : 'terang'));
+$('tema').onclick = () => { const t = document.documentElement.dataset.tema === 'gelap' ? 'terang' : 'gelap'; tema(t); tulis('tema', t); };
+const halaman = lap => { $('laporan').hidden = !lap; $('beranda').hidden = lap; scrollTo(0, 0); };
+$('keBeranda').onclick = () => halaman(false);
+$('keLaporan').onclick = () => halaman(true);
+$('pdf').onclick = () => print();
+$('bulan').value = hariIni().slice(0, 7); $('bulan').onchange = tampil;
 $('periode').value = hariIni(); $('mode').value = '7';
 $('periode').onchange = $('mode').onchange = tampil;
 addEventListener('online', sinkron);
