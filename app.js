@@ -37,7 +37,8 @@ function batang(label, seri) {
 function grafik(semua) {
   const total = (j, tgl) => semua.filter(t => t.jenis === j && t.tanggal === tgl).reduce((s, t) => s + Number(t.nominal), 0);
   const jam = new Date().getHours();
-  $('sapa').textContent = 'Selamat ' + (jam < 11 ? 'pagi' : jam < 15 ? 'siang' : jam < 18 ? 'sore' : 'malam');
+  const salam = 'Selamat ' + (jam < 11 ? 'pagi' : jam < 15 ? 'siang' : jam < 18 ? 'sore' : 'malam');
+  if ($('sapa').textContent !== salam) $('sapa').textContent = salam;
   const tujuh = [6, 5, 4, 3, 2, 1, 0].map(n => { const d = new Date(); d.setDate(d.getDate() - n); return d.toLocaleDateString('sv'); });
   $('mini').innerHTML = batang(tujuh.map(d => +d.slice(8)), [['#2f9b60', tujuh.map(d => total('masuk', d))]]);
 
@@ -144,7 +145,7 @@ $('sambung').onclick = () => {
 const tema = t => document.documentElement.dataset.tema = t;
 tema(muat('tema', matchMedia('(prefers-color-scheme: dark)').matches ? 'gelap' : 'terang'));
 $('tema').onclick = () => { const t = document.documentElement.dataset.tema === 'gelap' ? 'terang' : 'gelap'; tema(t); tulis('tema', t); };
-const halaman = id => { ['beranda', 'pesanan', 'pelanggan', 'laporan', 'harga', 'stok'].forEach(x => $(x).hidden = x !== id); scrollTo(0, 0); };
+const halaman = id => { ['beranda', 'pesanan', 'pelanggan', 'laporan', 'harga', 'stok'].forEach(x => $(x).hidden = x !== id); document.querySelectorAll('nav button').forEach(b => b.classList.toggle('aktif', b.id === 'ke' + id[0].toUpperCase() + id.slice(1))); scrollTo(0, 0); };
 $('keBeranda').onclick = () => halaman('beranda');
 $('keLaporan').onclick = () => halaman('laporan');
 $('pdf').onclick = () => print();
