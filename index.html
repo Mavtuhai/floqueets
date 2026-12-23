@@ -1,0 +1,47 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kas Buket</title><meta name="theme-color" content="#b83260">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Nunito:wght@400;700&display=swap">
+<style>
+:root{--krem:#fff6e8;--mawar:#b83260;--daun:#2f6b45;--kuning:#ffd25a;--lav:#e6ddfa;--teks:#2e2029}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--krem);color:var(--teks);font:17px/1.5 Nunito,sans-serif;padding:16px 16px 110px;max-width:520px;margin:auto}
+h1,h2,.besar{font-family:Fraunces,serif;margin:0 0 8px}
+.saldo{background:var(--mawar);color:#fff;padding:20px;border-radius:44% 8px / 30px 8px;margin-bottom:12px}
+.besar{font-size:2.3rem}
+.ring{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.ring div{background:var(--lav);border-radius:14px;padding:8px 12px}.ring b{display:block}
+.ring div:last-child{background:var(--kuning)}
+input,select,button{font:inherit;color:inherit;border:2px solid #d9c4cc;border-radius:12px;padding:10px;background:#fff;min-height:48px}
+label{display:block;font-weight:700;margin-top:10px}label input,label select{display:block;width:100%;font-weight:400}
+button{font-weight:700;cursor:pointer}.utama{background:var(--daun);border-color:var(--daun);color:#fff;width:100%;margin-top:14px}
+.item{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;margin-top:8px;font-weight:400}
+.masuk,.modal{border-left:8px solid var(--daun)}.keluar{border-left:8px solid var(--mawar)}.prive{border-left:8px solid #8a70c9}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;padding:8px 8px calc(8px + env(safe-area-inset-bottom));text-align:center}
+#tambah{width:72px;height:72px;border-radius:50%;background:var(--kuning);border-color:var(--kuning);font-size:2.4rem;margin-top:-34px}
+dialog{border:0;border-radius:24px;width:min(94vw,480px);background:var(--krem);color:var(--teks)}
+.kosong{text-align:center;padding:24px}
+</style></head><body>
+<section id="pasang" hidden><h1>Sambungkan sekali saja</h1>
+<p>Tempel alamat dan kunci dari Apps Script.</p>
+<label>Alamat (berakhiran /exec)<input id="url" type="url"></label>
+<label>Kunci<input id="kunci" autocomplete="off"></label>
+<button class="utama" id="sambung">Sambungkan</button></section>
+<main id="app" hidden>
+<h1>Halo, selamat merangkai 🌷</h1>
+<div class="saldo">Saldo kas<div class="besar" id="saldo"></div><span id="status"></span></div>
+<div style="display:flex;gap:8px"><select id="mode" aria-label="Periode"><option value="10">Harian</option><option value="7">Bulanan</option></select><input id="periode" type="date" aria-label="Tanggal" style="flex:1"></div>
+<div class="ring" id="ring"></div><h2>Catatan</h2><div id="daftar"></div>
+<nav><button id="tambah" aria-label="Catat transaksi">+</button></nav></main>
+<dialog id="dlg"><h2 id="judul"></h2>
+<label>Jenis<select id="jenis"><option value="masuk">Pemasukan usaha</option><option value="keluar">Pengeluaran usaha</option><option value="prive">Diambil untuk pribadi</option><option value="modal">Modal disetor</option></select></label>
+<label>Nominal (Rp)<input id="nominal" inputmode="numeric"></label>
+<label>Tanggal<input id="tanggal" type="date"></label>
+<label>Kategori<input id="kategori" list="kat"></label><datalist id="kat"><option>Buket kertas skripsi<option>Buket pita satin<option>Beli bahan<option>Ongkos kirim<option>Lain-lain</datalist>
+<label>Metode bayar<select id="metode"><option>Tunai</option><option>Transfer</option><option>QRIS</option><option>E-wallet</option></select></label>
+<label>Keterangan<input id="keterangan"></label>
+<label>Foto nota<input id="foto" type="file" accept="image/*"></label><p id="lihat"></p>
+<button class="utama" id="simpan">Simpan</button>
+<div style="display:flex;gap:8px;margin-top:8px"><button id="batal" style="flex:1">Tutup</button><button id="hapus" style="flex:1;color:var(--mawar)">Hapus</button></div></dialog>
+<script src="app.js"></script></body></html>
