@@ -21,6 +21,7 @@ function tampil() {
   ).join('') || '<div class="kosong">🌱<br>Belum ada catatan. Tekan + untuk menanam yang pertama.</div>';
   grafik(semua);
   window.tampilPesanan?.();
+  window.tampilToko?.();
   const n = Object.values(data).filter(t => t.p).length;
   $('status').textContent = galat || (n ? n + ' catatan menunggu dikirim' : 'Semua tersimpan di Spreadsheet');
 }
@@ -79,7 +80,7 @@ async function sinkron() {
       tulis('trx', data);
     }
     const r = await panggil({ aksi: 'ambil' });
-    [[r.transaksi], [r.pesanan, 'Pesanan'], [r.pelanggan, 'Pelanggan']].forEach(([baris = [], tabel]) => baris.forEach(s => {
+    [[r.transaksi], [r.pesanan, 'Pesanan'], [r.pelanggan, 'Pelanggan'], [r.produk, 'Produk'], [r.bahan, 'Bahan'], [r.stok, 'StokLog']].forEach(([baris = [], tabel]) => baris.forEach(s => {
       if (!data[s.id]?.p) data[s.id] = { ...s, dihapus: Number(s.dihapus), ...(tabel && { tabel }) };
     }));
     tulis('trx', data);
@@ -143,7 +144,7 @@ $('sambung').onclick = () => {
 const tema = t => document.documentElement.dataset.tema = t;
 tema(muat('tema', matchMedia('(prefers-color-scheme: dark)').matches ? 'gelap' : 'terang'));
 $('tema').onclick = () => { const t = document.documentElement.dataset.tema === 'gelap' ? 'terang' : 'gelap'; tema(t); tulis('tema', t); };
-const halaman = id => { ['beranda', 'pesanan', 'pelanggan', 'laporan'].forEach(x => $(x).hidden = x !== id); scrollTo(0, 0); };
+const halaman = id => { ['beranda', 'pesanan', 'pelanggan', 'laporan', 'harga', 'stok'].forEach(x => $(x).hidden = x !== id); scrollTo(0, 0); };
 $('keBeranda').onclick = () => halaman('beranda');
 $('keLaporan').onclick = () => halaman('laporan');
 $('pdf').onclick = () => print();
