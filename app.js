@@ -1,7 +1,7 @@
 const $ = id => document.getElementById(id);
 const muat = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch { return d; } };
 const tulis = (k, v) => localStorage.setItem(k, JSON.stringify(v));
-let cfg = muat('cfg', null), data = muat('trx', {}), edit = null, foto = '', sibuk = false, galat = '';
+let cfg = muat('cfg', null), data = muat('trx', {}), edit = null, foto = '', sibuk = false, lagi = false, galat = '';
 const rp = n => (n < 0 ? '-' : '') + 'Rp' + Math.abs(n).toLocaleString('id-ID');
 const hariIni = () => new Date().toLocaleDateString('sv');
 const esc = s => String(s || '').replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
@@ -9,7 +9,7 @@ const NAMA = { masuk: 'Pemasukan', keluar: 'Pengeluaran', prive: 'Pribadi', moda
 
 function tampil() {
   $('pasang').hidden = !!cfg; $('app').hidden = !cfg;
-  const semua = Object.values(data).filter(t => !t.dihapus);
+  const semua = Object.values(data).filter(t => !t.dihapus && !t.tabel);
   const pilih = semua.filter(t => t.tanggal.startsWith($('periode').value.slice(0, +$('mode').value)));
   const jml = (a, j) => a.filter(t => t.jenis === j).reduce((s, t) => s + Number(t.nominal), 0);
   $('saldo').textContent = rp(jml(semua, 'masuk') + jml(semua, 'modal') - jml(semua, 'keluar') - jml(semua, 'prive'));
@@ -20,6 +20,7 @@ function tampil() {
     `<button class="item ${esc(t.jenis)}" data-id="${esc(t.id)}"><span>${esc(t.kategori) || NAMA[t.jenis]}<br><small>${esc(t.tanggal)}, ${esc(t.metode)}${t.p ? ' ⏳' : ''}</small></span><b>${rp(Number(t.nominal))}</b></button>`
   ).join('') || '<div class="kosong">🌱<br>Belum ada catatan. Tekan + untuk menanam yang pertama.</div>';
   grafik(semua);
+  window.tampilPesanan?.();
   const n = Object.values(data).filter(t => t.p).length;
   $('status').textContent = galat || (n ? n + ' catatan menunggu dikirim' : 'Semua tersimpan di Spreadsheet');
 }
@@ -62,6 +63,7 @@ const panggil = async isi => {
 };
 
 async function sinkron() {
+  if (sibuk) lagi = true;
   if (!cfg || sibuk || !navigator.onLine) return tampil();
   sibuk = true; galat = '';
   try {
@@ -76,15 +78,17 @@ async function sinkron() {
       });
       tulis('trx', data);
     }
-    (await panggil({ aksi: 'ambil' })).transaksi.forEach(s => {
-      if (!data[s.id]?.p) data[s.id] = { ...s, dihapus: Number(s.dihapus) };
-    });
+    const r = await panggil({ aksi: 'ambil' });
+    [[r.transaksi], [r.pesanan, 'Pesanan'], [r.pelanggan, 'Pelanggan']].forEach(([baris = [], tabel]) => baris.forEach(s => {
+      if (!data[s.id]?.p) data[s.id] = { ...s, dihapus: Number(s.dihapus), ...(tabel && { tabel }) };
+    }));
     tulis('trx', data);
   } catch (e) {
     galat = e.message === 'Kunci salah' ? 'Kunci salah, sambungkan ulang' : 'Belum terkirim, akan dicoba lagi';
     if (e.message === 'Kunci salah') cfg = null;
   }
   sibuk = false; tampil();
+  if (lagi) { lagi = false; sinkron(); }
 }
 
 function buka(t) {
@@ -104,7 +108,7 @@ function catat(t) {
   data[t.id] = t;
   try { tulis('trx', data); }
   catch { if (lama) data[t.id] = lama; else delete data[t.id]; return alert('Memori penuh. Sambungkan internet dulu.'); }
-  $('dlg').close(); tampil(); sinkron();
+  document.querySelectorAll('dialog[open]').forEach(d => d.close()); tampil(); sinkron();
 }
 
 $('foto').onchange = async e => {
@@ -139,9 +143,9 @@ $('sambung').onclick = () => {
 const tema = t => document.documentElement.dataset.tema = t;
 tema(muat('tema', matchMedia('(prefers-color-scheme: dark)').matches ? 'gelap' : 'terang'));
 $('tema').onclick = () => { const t = document.documentElement.dataset.tema === 'gelap' ? 'terang' : 'gelap'; tema(t); tulis('tema', t); };
-const halaman = lap => { $('laporan').hidden = !lap; $('beranda').hidden = lap; scrollTo(0, 0); };
-$('keBeranda').onclick = () => halaman(false);
-$('keLaporan').onclick = () => halaman(true);
+const halaman = id => { ['beranda', 'pesanan', 'pelanggan', 'laporan'].forEach(x => $(x).hidden = x !== id); scrollTo(0, 0); };
+$('keBeranda').onclick = () => halaman('beranda');
+$('keLaporan').onclick = () => halaman('laporan');
 $('pdf').onclick = () => print();
 $('bulan').value = hariIni().slice(0, 7); $('bulan').onchange = tampil;
 $('periode').value = hariIni(); $('mode').value = '7';
