@@ -24,6 +24,12 @@ nav{position:fixed;bottom:0;left:0;right:0;background:var(--kartu);display:flex;
 dialog{border:0;border-radius:24px;width:min(94vw,480px);background:var(--krem);color:var(--teks)}
 svg{width:100%;height:auto;fill:currentColor;font-size:10px}
 table{width:100%;border-collapse:collapse;font-size:.85rem}td{border-bottom:1px solid #9996;padding:4px}td:last-child{text-align:right}
+.kosong::before{content:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 100'%3E%3Cpath d='M40 45V98M40 75Q20 75 16 60Q36 58 40 75' stroke='%232f9b60' fill='%232f9b60' stroke-width='4'/%3E%3Cg fill='%23e0668f'%3E%3Ccircle cx='40' cy='16' r='14'/%3E%3Ccircle cx='58' cy='32' r='14'/%3E%3Ccircle cx='40' cy='48' r='14'/%3E%3Ccircle cx='22' cy='32' r='14'/%3E%3C/g%3E%3Ccircle cx='40' cy='32' r='11' fill='%23ffd25a'/%3E%3C/svg%3E");display:block;width:80px;margin:auto}
+h1{border-bottom:5px solid var(--aksen,var(--mawar))}#beranda h1{border:0}#pesanan{--aksen:#8a70c9}#laporan{--aksen:#2f9b60}#pelanggan{--aksen:#e6a800}#harga{--aksen:#e0785a}#stok{--aksen:#2b9aa0}
+#keBeranda{color:#d6457a}#kePesanan{color:#8a70c9}#keLaporan{color:#2f9b60}#kePelanggan{color:#a87900}
+section{animation:masuk .2s}@keyframes masuk{from{opacity:0;translate:0 8px}}
+.kelopak{position:fixed;top:-30px;pointer-events:none;animation:jatuh 2.2s ease-in forwards}@keyframes jatuh{to{translate:40px 105vh;rotate:360deg}}
+:root[data-anim=mati] *{animation:none!important}
 @media print{:root,:root[data-tema=gelap]{--krem:#fff;--teks:#000;--lav:#eee;--kuning2:#ffe9a8}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}body{padding:0}nav,#beranda,.sembunyi{display:none!important}}
 .kartu{display:block;width:100%;text-align:left;margin:10px 0;background:var(--kartu);border:2px dashed var(--mawar);border-radius:6px 28px;font-weight:400}
 .kartu:nth-child(odd){rotate:-.6deg}.kartu.batal{filter:grayscale(1);opacity:.6}nav button:not(#tambah){border:0;padding:4px;font-size:.75rem}
@@ -37,9 +43,9 @@ a{color:inherit;font-weight:700}
 <button class="utama" id="sambung">Sambungkan</button></section>
 <main id="app" hidden>
 <section id="beranda"><h1 id="sapa"></h1>
-<button id="tema" style="float:right" aria-label="Ganti mode terang atau gelap">🌓</button><p>Selamat merangkai 🌷</p>
+<button id="tema" style="float:right" aria-label="Ganti mode terang atau gelap">🌓</button><button id="anim" style="float:right" aria-label="Nyalakan atau matikan animasi">✨</button><p>Selamat merangkai 🌷</p>
 <div class="saldo">Saldo kas<div class="besar" id="saldo"></div><span id="status"></span></div>
-<div id="wisuda"></div><h2>Pesanan terdekat</h2><div id="dekat"></div>
+<div style="display:flex;gap:8px"><button id="keHarga" style="flex:1">🏷️ Daftar harga</button><button id="keStok" style="flex:1">🎀 Stok bahan</button></div><div id="menipis"></div><div id="wisuda"></div><h2>Pesanan terdekat</h2><div id="dekat"></div>
 <label>Tanggal wisuda terdekat<input id="tglWisuda" type="date"></label>
 <p>Pemasukan 7 hari terakhir</p><div id="mini"></div>
 <div style="display:flex;gap:8px"><select id="mode" aria-label="Periode"><option value="10">Harian</option><option value="7">Bulanan</option></select><input id="periode" type="date" aria-label="Tanggal" style="flex:1"></div>
@@ -47,6 +53,8 @@ a{color:inherit;font-weight:700}
 </section>
 <section id="pesanan" hidden><h1>Pesanan 💐</h1><button class="utama" id="baru">Pesanan baru</button><div id="semuaPesanan"></div></section>
 <section id="pelanggan" hidden><h1>Pelanggan 🦋</h1><div id="orang"></div></section>
+<section id="harga" hidden><h1>Daftar harga 🏷️</h1><button class="utama" id="produkBaru">Tambah produk</button><div id="listProduk"></div></section>
+<section id="stok" hidden><h1>Stok bahan 🎀</h1><button class="utama" id="bahanBaru">Tambah bahan</button><div id="listBahan"></div></section>
 <section id="laporan" hidden><h1>Laporan bulanan</h1><input id="bulan" type="month" class="sembunyi" aria-label="Bulan"><div id="isi"></div>
 <button class="utama sembunyi" id="pdf">Simpan sebagai PDF</button></section>
 <nav><button id="keBeranda">🏡<br>Beranda</button><button id="kePesanan">💐<br>Pesanan</button><button id="tambah" aria-label="Catat transaksi">+</button><button id="keLaporan">📊<br>Laporan</button><button id="kePelanggan">🦋<br>Pelanggan</button></nav></main>
@@ -61,10 +69,11 @@ a{color:inherit;font-weight:700}
 <button class="utama" id="simpan">Simpan</button>
 <div style="display:flex;gap:8px;margin-top:8px"><button id="batal" style="flex:1">Tutup</button><button id="hapus" style="flex:1;color:var(--mawar)">Hapus</button></div></dialog>
 <dialog id="dp"><h2>Pesanan</h2><div id="bayar"></div>
-<label>Nama klien<input id="nama"></label><label>Nomor WhatsApp<input id="wa" inputmode="tel"></label>
+<label>Dari daftar harga<select id="produk"></select></label><label>Nama klien<input id="nama"></label><label>Nomor WhatsApp<input id="wa" inputmode="tel"></label>
 <label>Jenis buket<select id="buket"><option>Buket kertas skripsi</option><option>Buket pita satin</option></select></label>
 <label>Jumlah tangkai<input id="tangkai" inputmode="numeric"></label><label>Warna<input id="warna"></label>
 <label>Tanggal ambil<input id="ambil" type="date"></label><label>Total harga (Rp)<input id="total" inputmode="numeric"></label>
 <label>Status<select id="st"><option value="baru">🌰 Benih (baru)</option><option value="diproses">🌱 Tunas (diproses)</option><option value="siap">🌸 Mekar (siap)</option><option value="selesai">💐 Buket (selesai)</option><option value="batal">Batal</option></select></label>
 <label>Catatan<input id="cat"></label><button class="utama" id="simpanP">Simpan pesanan</button><button id="tutupP" style="width:100%;margin-top:8px">Tutup</button></dialog>
-<script src="app.js"></script><script src="pesanan.js"></script></body></html>
+<dialog id="umum"><h2 id="uJudul"></h2><div id="uIsi"></div><button class="utama" id="uSimpan">Simpan</button><div style="display:flex;gap:8px;margin-top:8px"><button id="uTutup" style="flex:1">Tutup</button><button id="uHapus" style="flex:1">Hapus</button></div></dialog>
+<script src="app.js"></script><script src="pesanan.js"></script><script src="toko.js"></script></body></html>
