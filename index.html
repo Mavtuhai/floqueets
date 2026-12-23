@@ -25,6 +25,9 @@ dialog{border:0;border-radius:24px;width:min(94vw,480px);background:var(--krem);
 svg{width:100%;height:auto;fill:currentColor;font-size:10px}
 table{width:100%;border-collapse:collapse;font-size:.85rem}td{border-bottom:1px solid #9996;padding:4px}td:last-child{text-align:right}
 @media print{:root,:root[data-tema=gelap]{--krem:#fff;--teks:#000;--lav:#eee;--kuning2:#ffe9a8}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}body{padding:0}nav,#beranda,.sembunyi{display:none!important}}
+.kartu{display:block;width:100%;text-align:left;margin:10px 0;background:var(--kartu);border:2px dashed var(--mawar);border-radius:6px 28px;font-weight:400}
+.kartu:nth-child(odd){rotate:-.6deg}.kartu.batal{filter:grayscale(1);opacity:.6}nav button:not(#tambah){border:0;padding:4px;font-size:.75rem}
+a{color:inherit;font-weight:700}
 .kosong{text-align:center;padding:24px}
 </style></head><body>
 <section id="pasang" hidden><h1>Sambungkan sekali saja</h1>
@@ -36,13 +39,17 @@ table{width:100%;border-collapse:collapse;font-size:.85rem}td{border-bottom:1px 
 <section id="beranda"><h1 id="sapa"></h1>
 <button id="tema" style="float:right" aria-label="Ganti mode terang atau gelap">🌓</button><p>Selamat merangkai 🌷</p>
 <div class="saldo">Saldo kas<div class="besar" id="saldo"></div><span id="status"></span></div>
+<div id="wisuda"></div><h2>Pesanan terdekat</h2><div id="dekat"></div>
+<label>Tanggal wisuda terdekat<input id="tglWisuda" type="date"></label>
 <p>Pemasukan 7 hari terakhir</p><div id="mini"></div>
 <div style="display:flex;gap:8px"><select id="mode" aria-label="Periode"><option value="10">Harian</option><option value="7">Bulanan</option></select><input id="periode" type="date" aria-label="Tanggal" style="flex:1"></div>
 <div class="ring" id="ring"></div><h2>Catatan</h2><div id="daftar"></div>
 </section>
+<section id="pesanan" hidden><h1>Pesanan 💐</h1><button class="utama" id="baru">Pesanan baru</button><div id="semuaPesanan"></div></section>
+<section id="pelanggan" hidden><h1>Pelanggan 🦋</h1><div id="orang"></div></section>
 <section id="laporan" hidden><h1>Laporan bulanan</h1><input id="bulan" type="month" class="sembunyi" aria-label="Bulan"><div id="isi"></div>
 <button class="utama sembunyi" id="pdf">Simpan sebagai PDF</button></section>
-<nav><button id="keBeranda">🏡 Beranda</button><button id="tambah" aria-label="Catat transaksi">+</button><button id="keLaporan">📊 Laporan</button></nav></main>
+<nav><button id="keBeranda">🏡<br>Beranda</button><button id="kePesanan">💐<br>Pesanan</button><button id="tambah" aria-label="Catat transaksi">+</button><button id="keLaporan">📊<br>Laporan</button><button id="kePelanggan">🦋<br>Pelanggan</button></nav></main>
 <dialog id="dlg"><h2 id="judul"></h2>
 <label>Jenis<select id="jenis"><option value="masuk">Pemasukan usaha</option><option value="keluar">Pengeluaran usaha</option><option value="prive">Diambil untuk pribadi</option><option value="modal">Modal disetor</option></select></label>
 <label>Nominal (Rp)<input id="nominal" inputmode="numeric"></label>
@@ -53,4 +60,11 @@ table{width:100%;border-collapse:collapse;font-size:.85rem}td{border-bottom:1px 
 <label>Foto nota<input id="foto" type="file" accept="image/*"></label><p id="lihat"></p>
 <button class="utama" id="simpan">Simpan</button>
 <div style="display:flex;gap:8px;margin-top:8px"><button id="batal" style="flex:1">Tutup</button><button id="hapus" style="flex:1;color:var(--mawar)">Hapus</button></div></dialog>
-<script src="app.js"></script></body></html>
+<dialog id="dp"><h2>Pesanan</h2><div id="bayar"></div>
+<label>Nama klien<input id="nama"></label><label>Nomor WhatsApp<input id="wa" inputmode="tel"></label>
+<label>Jenis buket<select id="buket"><option>Buket kertas skripsi</option><option>Buket pita satin</option></select></label>
+<label>Jumlah tangkai<input id="tangkai" inputmode="numeric"></label><label>Warna<input id="warna"></label>
+<label>Tanggal ambil<input id="ambil" type="date"></label><label>Total harga (Rp)<input id="total" inputmode="numeric"></label>
+<label>Status<select id="st"><option value="baru">🌰 Benih (baru)</option><option value="diproses">🌱 Tunas (diproses)</option><option value="siap">🌸 Mekar (siap)</option><option value="selesai">💐 Buket (selesai)</option><option value="batal">Batal</option></select></label>
+<label>Catatan<input id="cat"></label><button class="utama" id="simpanP">Simpan pesanan</button><button id="tutupP" style="width:100%;margin-top:8px">Tutup</button></dialog>
+<script src="app.js"></script><script src="pesanan.js"></script></body></html>
