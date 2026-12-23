@@ -4,7 +4,8 @@
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Nunito:wght@400;700&display=swap">
 <style>
-:root{--krem:#fff6e8;--mawar:#b83260;--daun:#2f6b45;--kuning:#ffd25a;--lav:#e6ddfa;--teks:#2e2029}
+:root{--krem:#fff6e8;--mawar:#b83260;--daun:#2f6b45;--kuning:#ffd25a;--lav:#e6ddfa;--teks:#2e2029;--kartu:#fff;--kuning2:#ffd25a}
+:root[data-tema=gelap]{--krem:#14211c;--teks:#f6eee4;--kartu:#21342b;--lav:#3b3458;--kuning2:#5c4a12;--mawar:#a92f59;color-scheme:dark}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:var(--krem);color:var(--teks);font:17px/1.5 Nunito,sans-serif;padding:16px 16px 110px;max-width:520px;margin:auto}
 h1,h2,.besar{font-family:Fraunces,serif;margin:0 0 8px}
@@ -12,15 +13,18 @@ h1,h2,.besar{font-family:Fraunces,serif;margin:0 0 8px}
 .besar{font-size:2.3rem}
 .ring{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
 .ring div{background:var(--lav);border-radius:14px;padding:8px 12px}.ring b{display:block}
-.ring div:last-child{background:var(--kuning)}
-input,select,button{font:inherit;color:inherit;border:2px solid #d9c4cc;border-radius:12px;padding:10px;background:#fff;min-height:48px}
+.ring div:last-child{background:var(--kuning2)}
+input,select,button{font:inherit;color:inherit;border:2px solid #d9c4cc;border-radius:12px;padding:10px;background:var(--kartu);min-height:48px}
 label{display:block;font-weight:700;margin-top:10px}label input,label select{display:block;width:100%;font-weight:400}
 button{font-weight:700;cursor:pointer}.utama{background:var(--daun);border-color:var(--daun);color:#fff;width:100%;margin-top:14px}
 .item{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;margin-top:8px;font-weight:400}
 .masuk,.modal{border-left:8px solid var(--daun)}.keluar{border-left:8px solid var(--mawar)}.prive{border-left:8px solid #8a70c9}
-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;padding:8px 8px calc(8px + env(safe-area-inset-bottom));text-align:center}
-#tambah{width:72px;height:72px;border-radius:50%;background:var(--kuning);border-color:var(--kuning);font-size:2.4rem;margin-top:-34px}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--kartu);display:flex;justify-content:space-around;align-items:center;padding:8px 8px calc(8px + env(safe-area-inset-bottom));text-align:center}
+#tambah{width:72px;height:72px;border-radius:50%;background:var(--kuning);border-color:var(--kuning);color:#2e2029;font-size:2.4rem;margin-top:-34px}
 dialog{border:0;border-radius:24px;width:min(94vw,480px);background:var(--krem);color:var(--teks)}
+svg{width:100%;height:auto;fill:currentColor;font-size:10px}
+table{width:100%;border-collapse:collapse;font-size:.85rem}td{border-bottom:1px solid #9996;padding:4px}td:last-child{text-align:right}
+@media print{:root,:root[data-tema=gelap]{--krem:#fff;--teks:#000;--lav:#eee;--kuning2:#ffe9a8}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}body{padding:0}nav,#beranda,.sembunyi{display:none!important}}
 .kosong{text-align:center;padding:24px}
 </style></head><body>
 <section id="pasang" hidden><h1>Sambungkan sekali saja</h1>
@@ -29,11 +33,16 @@ dialog{border:0;border-radius:24px;width:min(94vw,480px);background:var(--krem);
 <label>Kunci<input id="kunci" autocomplete="off"></label>
 <button class="utama" id="sambung">Sambungkan</button></section>
 <main id="app" hidden>
-<h1>Halo, selamat merangkai 🌷</h1>
+<section id="beranda"><h1 id="sapa"></h1>
+<button id="tema" style="float:right" aria-label="Ganti mode terang atau gelap">🌓</button><p>Selamat merangkai 🌷</p>
 <div class="saldo">Saldo kas<div class="besar" id="saldo"></div><span id="status"></span></div>
+<p>Pemasukan 7 hari terakhir</p><div id="mini"></div>
 <div style="display:flex;gap:8px"><select id="mode" aria-label="Periode"><option value="10">Harian</option><option value="7">Bulanan</option></select><input id="periode" type="date" aria-label="Tanggal" style="flex:1"></div>
 <div class="ring" id="ring"></div><h2>Catatan</h2><div id="daftar"></div>
-<nav><button id="tambah" aria-label="Catat transaksi">+</button></nav></main>
+</section>
+<section id="laporan" hidden><h1>Laporan bulanan</h1><input id="bulan" type="month" class="sembunyi" aria-label="Bulan"><div id="isi"></div>
+<button class="utama sembunyi" id="pdf">Simpan sebagai PDF</button></section>
+<nav><button id="keBeranda">🏡 Beranda</button><button id="tambah" aria-label="Catat transaksi">+</button><button id="keLaporan">📊 Laporan</button></nav></main>
 <dialog id="dlg"><h2 id="judul"></h2>
 <label>Jenis<select id="jenis"><option value="masuk">Pemasukan usaha</option><option value="keluar">Pengeluaran usaha</option><option value="prive">Diambil untuk pribadi</option><option value="modal">Modal disetor</option></select></label>
 <label>Nominal (Rp)<input id="nominal" inputmode="numeric"></label>
